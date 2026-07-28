@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Log — Bluesky投稿記録</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-0: #F4F8FB;
+      --sky-1: #E6EFF6;
+      --ink: #1B2A41;
+      --ink-soft: #4A5A72;
+      --ink-faint: #8494A9;
+      --line: #C7D3DE;
+      --bluesky: #2E7FBF;
+      --amber: #C97F3B;
+      --card: #FDFEFE;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'LINE Seed JP', sans-serif;
+      margin: 0;
+      background: var(--sky-0);
+      color: var(--ink);
+      min-height: 100vh;
+      letter-spacing: 0.035em;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    header.masthead {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--bluesky);
+      margin: 0 0 0.4rem;
+    }
+
+    h1 {
+      font-weight: 600;
+      font-size: clamp(28px, 5vw, 40px);
+      margin: 0.88rem 0;
+      letter-spacing: 0.05em;
+    }
+
+    .sub {
+      color: var(--ink-soft);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 2rem 0 0.75rem;
+    }
+
+    .fetch-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0 0 1.25rem;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    input[type="text"] {
+      flex: 1 1 240px;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--bluesky);
+      box-shadow: 0 0 0 3px rgba(46, 127, 191, 0.15);
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--sky-0);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: #2b3d59;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    button.ghost:hover {
+      background: var(--sky-1);
+    }
+
+    button.small {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+
+    .stat {
+      background: var(--card);
+      padding: 14px 16px;
+    }
+
+    .stat .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin: 0 0 4px;
+    }
+
+    .stat .value {
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .msg {
+      font-size: 13px;
+      color: var(--ink-soft);
+      padding: 2rem 0;
+      text-align: center;
+    }
+
+    .msg.error {
+      color: #B0402E;
+    }
+
+    .searchbar {
+      margin: 0 0 1rem;
+    }
+
+    .searchbar input[type="text"] {
+      width: 100%;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 0.75rem;
+    }
+
+    .toolbar .count {
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    .toolbar .pagesize {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .export-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 14px 16px;
+      margin: 1.5rem 0;
+    }
+
+    .export-panel .title {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin: 0 0 10px;
+    }
+
+    .export-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      border-bottom: 2px solid var(--ink);
+      padding: 8px 10px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    thead th:hover {
+      color: var(--bluesky);
+    }
+
+    thead th.sorted::after {
+      content: " ▾";
+      font-size: 9px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+    }
+
+    tbody tr:hover {
+      background: var(--sky-1);
+    }
+
+    tbody td {
+      padding: 10px;
+      vertical-align: top;
+    }
+
+    td.no {
+      color: var(--ink-faint);
+      font-size: 12px;
+      width: 44px;
+    }
+
+    td.date {
+      font-size: 12px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      width: 95px;
+    }
+
+    td.text {
+      line-height: 1.55;
+      max-width: 460px;
+      word-break: break-word;
+    }
+
+    td.metric {
+      font-size: 12px;
+      text-align: right;
+      width: 52px;
+      color: var(--ink-soft);
+    }
+
+    td.link a {
+      color: var(--bluesky);
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    td.link a:hover {
+      text-decoration: underline;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+
+    .pagination .pageinfo {
+      font-size: 13px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 12px;
+      color: var(--ink-faint);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        padding: 2rem 1rem 4rem;
+      }
+
+      div[style*="overflow-x:auto"] {
+        overflow-x: visible !important;
+      }
+
+      table,
+      tbody {
+        display: block;
+        width: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-areas:
+          "date date no"
+          "text text text"
+          "likes reposts replies"
+          "link link link";
+        row-gap: 8px;
+        column-gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        background: var(--card);
+      }
+
+      tbody td {
+        padding: 0;
+        border: none;
+      }
+
+      td.date {
+        grid-area: date;
+        font-size: 12px;
+      }
+
+      td.no {
+        grid-area: no;
+        text-align: right;
+      }
+
+      td.text {
+        grid-area: text;
+        max-width: none;
+      }
+
+      td.link {
+        grid-area: link;
+        text-align: right;
+        padding-top: 4px;
+        border-top: 1px solid var(--line);
+      }
+
+      td.metric {
+        width: auto;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 13px;
+        background: var(--sky-1);
+        border-radius: 6px;
+        padding: 6px 4px;
+      }
+
+      td.metric::before {
+        content: attr(data-label);
+        font-size: 10px;
+        color: var(--ink-faint);
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+
+      td[data-col="likes"] {
+        grid-area: likes;
+      }
+
+      td[data-col="reposts"] {
+        grid-area: reposts;
+      }
+
+      td[data-col="replies"] {
+        grid-area: replies;
+      }
+
+      .fetch-range {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .fetch-range input[type="date"] {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <header class="masthead">
+      <p class="eyebrow">Flight log · atproto public archive</p>
+      <h1>投稿記録</h1>
+      <p class="sub">Blueskyのハンドルを入力すると、これまでの投稿を時系列の台帳として表示します。</p>
+    </header>
+
+    <form id="handleForm" autocomplete="on">
+      <div class="controls">
+        <input type="text" id="handle" name="bluesky-handle" placeholder="例: example.bsky.social" autocomplete="on" />
+        <button type="submit" id="fetchBtn">記録を取得</button>
+      </div>
+      <div class="fetch-range">
+        取得期間:
+        <input type="date" id="fetchFromDate">
+        〜
+        <input type="date" id="fetchToDate">
+        <span style="color:var(--ink-faint);">(未指定の場合は全期間)</span>
+      </div>
+    </form>
+
+    <div id="stats" class="stats" style="display:none;"></div>
+    <div id="message" class="msg">ハンドルを入力して「記録を取得」を押してください。</div>
+
+    <div id="resultsArea" style="display:none;">
+
+      <div class="searchbar">
+        <input type="text" id="search" placeholder="本文を検索…" />
+      </div>
+      
+      <div class="export-panel">
+        <p class="title">書き出し</p>
+        <div class="export-row">
+          <button class="ghost small" id="csvBtn">CSVで書き出し</button>
+          <button class="ghost small" id="xlsxBtn">Excel(xlsx)で書き出し</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span class="count" id="countLabel"></span>
+        <span class="pagesize">
+          表示件数:
+          <select id="pageSize">
+            <option value="50">50件</option>
+            <option value="100" selected>100件</option>
+            <option value="200">200件</option>
+            <option value="all">全件</option>
+          </select>
+        </span>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table id="logTable">
+          <thead>
+            <tr>
+              <th data-key="index">#</th>
+              <th data-key="date">日時</th>
+              <th data-key="text">本文</th>
+              <th data-key="likes">いいね</th>
+              <th data-key="reposts">RP</th>
+              <th data-key="replies">返信</th>
+              <th data-key="link">リンク</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination" id="pagination">
+        <button class="ghost small" id="prevPage">← 前へ</button>
+        <span class="pageinfo" id="pageInfo"></span>
+        <button class="ghost small" id="nextPage">次へ →</button>
+      </div>
+
+    </div>
+
+    <footer>Data via AT Protocol public API (public.api.bsky.app) — 認証不要・公開投稿のみ・リポストは含みません</footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    const handleForm = document.getElementById('handleForm');
+    const handleInput = document.getElementById('handle');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const fetchFromDateInput = document.getElementById('fetchFromDate');
+    const fetchToDateInput = document.getElementById('fetchToDate');
+    const csvBtn = document.getElementById('csvBtn');
+    const xlsxBtn = document.getElementById('xlsxBtn');
+    const messageEl = document.getElementById('message');
+    const resultsArea = document.getElementById('resultsArea');
+    const table = document.getElementById('logTable');
+    const tbody = document.getElementById('logBody');
+    const statsEl = document.getElementById('stats');
+    const searchInput = document.getElementById('search');
+    const pageSizeSelect = document.getElementById('pageSize');
+    const countLabel = document.getElementById('countLabel');
+    const pageInfo = document.getElementById('pageInfo');
+    const prevPageBtn = document.getElementById('prevPage');
+    const nextPageBtn = document.getElementById('nextPage');
+
+    let posts = [];
+    let sortKey = 'date';
+    let sortAsc = false;
+    let currentPage = 1;
+
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day} ${hh}:${mm}`;
+    }
+
+    async function fetchAllPosts(handle) {
+      let all = [];
+      let cursor = null;
+      let pages = 0;
+      const maxPages = 20;
+      do {
+        const url = new URL('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed');
+        url.searchParams.set('actor', handle);
+        url.searchParams.set('limit', '100');
+        url.searchParams.set('filter', 'posts_no_replies');
+        if (cursor) url.searchParams.set('cursor', cursor);
+        const res = await fetch(url.toString());
+        if (!res.ok) {
+          if (res.status === 400 || res.status === 404) {
+            throw new Error('ハンドルが見つかりませんでした。表記をご確認ください。');
+          }
+          throw new Error('APIエラー: ' + res.status);
+        }
+        const data = await res.json();
+        all = all.concat(data.feed || []);
+        cursor = data.cursor;
+        pages++;
+        messageEl.textContent = `取得中… ${all.length}件`;
+      } while (cursor && pages < maxPages);
+
+      // リポスト(他人の投稿の再共有)は除外し、自分自身の投稿のみ残す
+      return all.filter(item => !item.reason || item.reason.$type !== 'app.bsky.feed.defs#reasonRepost');
+    }
+
+    function getFiltered() {
+      const term = searchInput.value.trim().toLowerCase();
+      let filtered = term
+        ? posts.filter(p => p.text.toLowerCase().includes(term))
+        : posts.slice();
+
+      filtered.sort((a, b) => {
+        let av = a[sortKey], bv = b[sortKey];
+        if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+        if (av < bv) return sortAsc ? -1 : 1;
+        if (av > bv) return sortAsc ? 1 : -1;
+        return 0;
+      });
+
+      return filtered;
+    }
+
+    function getPageSize() {
+      const v = pageSizeSelect.value;
+      return v === 'all' ? Infinity : parseInt(v, 10);
+    }
+
+    function render() {
+      const filtered = getFiltered();
+      const pageSize = getPageSize();
+      const totalPages = pageSize === Infinity ? 1 : Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIdx = pageSize === Infinity ? 0 : (currentPage - 1) * pageSize;
+      const endIdx = pageSize === Infinity ? filtered.length : Math.min(startIdx + pageSize, filtered.length);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      tbody.innerHTML = pageItems.map((p, i) => `
+    <tr>
+      <td class="no">${String(startIdx + i + 1).padStart(3, '0')}</td>
+      <td class="date">${fmtDate(p.date)}</td>
+      <td class="text">${p.text.replace(/</g, '&lt;')}</td>
+      <td class="metric" data-col="likes" data-label="いいね">${p.likes}</td>
+      <td class="metric" data-col="reposts" data-label="RP">${p.reposts}</td>
+      <td class="metric" data-col="replies" data-label="返信">${p.replies}</td>
+      <td class="link"><a href="${p.link}" target="_blank" rel="noopener">開く</a></td>
+    </tr>
+  `).join('');
+
+      document.querySelectorAll('thead th').forEach(th => {
+        th.classList.toggle('sorted', th.dataset.key === sortKey);
+      });
+
+      const total = filtered.length;
+      countLabel.textContent = total === 0
+        ? '該当する投稿はありません'
+        : `${total}件中 ${startIdx + 1}〜${endIdx}件を表示`;
+      pageInfo.textContent = `ページ ${currentPage} / ${totalPages}`;
+      prevPageBtn.disabled = currentPage <= 1;
+      nextPageBtn.disabled = currentPage >= totalPages;
+
+      table.style.display = 'table';
+    }
+
+    document.querySelectorAll('thead th').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.key;
+        if (key === sortKey) { sortAsc = !sortAsc; }
+        else { sortKey = key; sortAsc = key === 'date' ? false : true; }
+        currentPage = 1;
+        render();
+      });
+    });
+
+    searchInput.addEventListener('input', () => {
+      currentPage = 1;
+      render();
+    });
+
+    pageSizeSelect.addEventListener('change', () => {
+      currentPage = 1;
+      render();
+    });
+
+    prevPageBtn.addEventListener('click', () => {
+      currentPage--;
+      render();
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      currentPage++;
+      render();
+    });
+
+    handleForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const handle = handleInput.value.trim().replace(/^@/, '');
+      if (!handle) {
+        messageEl.textContent = 'ハンドルを入力してください。';
+        messageEl.classList.add('error');
+        return;
+      }
+      messageEl.classList.remove('error');
+      fetchBtn.disabled = true;
+      resultsArea.style.display = 'none';
+      statsEl.style.display = 'none';
+      messageEl.style.display = 'block';
+      messageEl.textContent = '取得中…';
+
+      try {
+        const feed = await fetchAllPosts(handle);
+        let mapped = feed.map(item => ({
+          date: item.post.record.createdAt,
+          text: item.post.record.text || '(本文なし)',
+          likes: item.post.likeCount || 0,
+          reposts: item.post.repostCount || 0,
+          replies: item.post.replyCount || 0,
+          link: `https://bsky.app/profile/${handle}/post/${item.post.uri.split('/').pop()}`
+        }));
+
+        const fromVal = fetchFromDateInput.value ? new Date(fetchFromDateInput.value + 'T00:00:00') : null;
+        const toVal = fetchToDateInput.value ? new Date(fetchToDateInput.value + 'T23:59:59') : null;
+        if (fromVal || toVal) {
+          mapped = mapped.filter(p => {
+            const d = new Date(p.date);
+            if (fromVal && d < fromVal) return false;
+            if (toVal && d > toVal) return false;
+            return true;
+          });
+        }
+
+        posts = mapped;
+
+        if (posts.length === 0) {
+          messageEl.textContent = '投稿が見つかりませんでした。';
+          return;
+        }
+
+        const totalLikes = posts.reduce((s, p) => s + p.likes, 0);
+        const totalReposts = posts.reduce((s, p) => s + p.reposts, 0);
+        const oldest = posts.reduce((a, b) => new Date(a.date) < new Date(b.date) ? a : b);
+
+        statsEl.innerHTML = `
+      <div class="stat"><p class="label">総投稿数</p><p class="value">${posts.length}</p></div>
+      <div class="stat"><p class="label">総いいね</p><p class="value">${totalLikes.toLocaleString()}</p></div>
+      <div class="stat"><p class="label">総リポスト</p><p class="value">${totalReposts.toLocaleString()}</p></div>
+      <div class="stat"><p class="label">最初の記録</p><p class="value" style="font-size:15px;">${fmtDate(oldest.date).slice(0, 10)}</p></div>
+    `;
+        statsEl.style.display = 'grid';
+        messageEl.style.display = 'none';
+        resultsArea.style.display = 'block';
+
+        searchInput.value = '';
+        sortKey = 'date';
+        sortAsc = false;
+        currentPage = 1;
+        render();
+      } catch (err) {
+        messageEl.textContent = err.message || '取得に失敗しました。';
+        messageEl.classList.add('error');
+      } finally {
+        fetchBtn.disabled = false;
+      }
+    });
+
+    function getExportRows() {
+      return getFiltered();
+    }
+
+    csvBtn.addEventListener('click', () => {
+      const rows = getExportRows();
+      if (rows.length === 0) {
+        alert('書き出し対象の投稿がありません。検索条件をご確認ください。');
+        return;
+      }
+      const header = ['#', '日時', '本文', 'いいね', 'RP', '返信', 'リンク'];
+      const csvRows = rows.map((p, i) => [
+        i + 1, fmtDate(p.date), '"' + p.text.replace(/"/g, '""') + '"',
+        p.likes, p.reposts, p.replies, p.link
+      ]);
+      const csv = [header, ...csvRows].map(r => r.join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bluesky-log.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    xlsxBtn.addEventListener('click', () => {
+      const rows = getExportRows();
+      if (rows.length === 0) {
+        alert('書き出し対象の投稿がありません。検索条件をご確認ください。');
+        return;
+      }
+      const data = rows.map((p, i) => ({
+        '#': i + 1,
+        '日時': fmtDate(p.date),
+        '本文': p.text,
+        'いいね': p.likes,
+        'RP': p.reposts,
+        '返信': p.replies,
+        'リンク': p.link
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      ws['!cols'] = [
+        { wch: 5 }, { wch: 16 }, { wch: 50 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 40 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '投稿記録');
+      XLSX.writeFile(wb, 'bluesky-log.xlsx');
+    });
+  </script>
+</body>
+
+</html>
